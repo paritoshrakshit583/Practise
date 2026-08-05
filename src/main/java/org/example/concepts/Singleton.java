@@ -1,4 +1,4 @@
-package org.example;
+package org.example.concepts;
 
 //Basic Singleton pattern
 /*public class Singleton {
