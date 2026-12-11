@@ -15,6 +15,7 @@ public class EmployeeStreamDemo {
                 new Employee(4, "John", "Sales", 70000, 40),
                 new Employee(5, "Meera", "Engineering", 105000, 32),
                 new Employee(6, "Kabir", "HR", 65000, 29),
+                //new Employee(6, "Kabir", "HR", 75000, 30),
                 new Employee(7, "Sara", "Sales", 72000, 26)
         );
 
@@ -97,7 +98,7 @@ public class EmployeeStreamDemo {
                 .collect(Collectors.groupingBy(Employee::getDepartment, Collectors.counting()))
                 .entrySet().stream()
                 .max(Map.Entry.comparingByValue())
-                .ifPresentOrElse(entry-> System.out.println(entry.getKey() + ";" + entry.getValue()), ()->System.out.println("None"));
+                .ifPresentOrElse(entry-> System.out.println(entry.getKey() + " : " + entry.getValue()), ()->System.out.println("None"));
         /*====================================================================================*/
 
         //Sort employees by salary descending, get top 3 (whole company)
@@ -113,6 +114,76 @@ public class EmployeeStreamDemo {
                 .filter(emp-> emp.getAge() > 30 && emp.getSalary() > 65000)
                 .collect(Collectors.toList());
         System.out.println(employeeListAgeAndSalary);
+        /*====================================================================================*/
+
+        // Filter out list of Engineer earning more than 85000 and boolean answer true or false?
+        // List of Engineer earning more than 85000
+        List<Employee> employeeListEarningMoreThan85000 = employees.stream()
+                .filter(emp -> emp.getDepartment().equalsIgnoreCase(("Engineering")) && emp.getSalary() > 85000)
+                .toList();
+        System.out.println(employeeListEarningMoreThan85000);
+
+        // Is there any Engineer earning more than 85000?
+        boolean anyEngineerEarningMoreThan85000 = employees.stream()
+                .anyMatch(emp -> emp.getDepartment().equalsIgnoreCase(("Engineering")) && emp.getSalary() > 85000);
+        System.out.println(anyEngineerEarningMoreThan85000);
+        /*====================================================================================*/
+
+        // Does everyone earn more than 70000?
+        boolean everyoneEarnsMoreThan70000 = employees.stream()
+                .allMatch(emp -> emp.getSalary() > 70000);
+        System.out.println(everyoneEarnsMoreThan70000);
+
+        /*====================================================================================*/
+        // Is nobody older than 50?
+        boolean nobodyOlderThan50 = employees.stream()
+                .noneMatch(emp -> emp.getAge() > 50);
+        System.out.println(nobodyOlderThan50);
+        /*====================================================================================*/
+        // Partition employees into age > 30 and age <= 30, then count each group
+        Map<Boolean, List<Employee>> partitionedEmployeesByAge = employees.stream()
+                .collect(Collectors.partitioningBy(emp -> emp.getAge() > 30));
+        System.out.println(partitionedEmployeesByAge);
+
+        Map<Boolean, Long> partitionedEmployeesByAgeCount = employees.stream()
+                .collect(Collectors.partitioningBy( emp -> emp.getAge() >30, Collectors.counting()));
+        System.out.println(partitionedEmployeesByAgeCount);
+        /*====================================================================================*/
+        // Sort employees by department and then by salary
+        List<Employee> employeeListSortedByDepartmentAndSalary = employees.stream()
+                .sorted(Comparator.comparing(Employee :: getDepartment).thenComparing(Employee::getSalary))
+                .toList();
+        System.out.println(employeeListSortedByDepartmentAndSalary);
+        /*====================================================================================*/
+
+        // Create a map of employee name and salary, if duplicate names, keep the first one
+        Map<String, Double> employeeListByNameAndSalary = employees.stream()
+                .collect(Collectors.toMap(Employee :: getName, Employee :: getSalary, (existing, latest) -> existing));
+        System.out.println(employeeListByNameAndSalary);
+
+        // Print all employee names and salaries
+        employees.stream()
+                .forEach(emp -> System.out.println(emp.getName() + " : " + emp.getSalary()));
+        /*====================================================================================*/
+
+        // Count, sum, min, max and average salary in ONE pass
+        DoubleSummaryStatistics salaryStatistics = employees.stream()
+                .collect(Collectors.summarizingDouble(Employee :: getSalary));
+        System.out.println("count : " + salaryStatistics.getCount());
+        System.out.println("sum : " + salaryStatistics.getSum());
+        System.out.println("min : " + salaryStatistics.getMin());
+        System.out.println("max : " + salaryStatistics.getMax());
+        System.out.println("average : " + salaryStatistics.getAverage());
+        /*====================================================================================*/
+        // Find the department with the highest average salary
+        String departmentWithHighestAverageSalary = employees.stream()
+                .collect(Collectors.groupingBy(Employee :: getDepartment, Collectors.averagingDouble(Employee :: getSalary)))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry :: getKey)
+                .orElse("None");
+        System.out.println(departmentWithHighestAverageSalary);
+
         /*====================================================================================*/
     }
 }
